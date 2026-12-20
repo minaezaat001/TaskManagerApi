@@ -21,6 +21,15 @@ public class TaskService : ITaskService
             .ToList();
     }
 
+    public TaskItemDto? GetById(int id)
+    {
+        var task = _context.Tasks.Find(id);
+        if (task is null)
+            return null;
+
+        return MapToDto(task);
+    }
+
     public TaskItemDto Create(CreateTaskDto input)
     {
         var task = new TaskItem
@@ -35,6 +44,33 @@ public class TaskService : ITaskService
         _context.SaveChanges();
 
         return MapToDto(task);
+    }
+
+    public bool Update(int id, UpdateTaskDto input)
+    {
+        var task = _context.Tasks.Find(id);
+        if (task is null)
+            return false;
+
+        task.Title = input.Title;
+        task.Description = input.Description;
+        task.Status = input.Status;
+        task.Priority = input.Priority;
+        task.DueDate = input.DueDate;
+
+        _context.SaveChanges();
+        return true;
+    }
+
+    public bool Delete(int id)
+    {
+        var task = _context.Tasks.Find(id);
+        if (task is null)
+            return false;
+
+        _context.Tasks.Remove(task);
+        _context.SaveChanges();
+        return true;
     }
 
     private TaskItemDto MapToDto(TaskItem task)
